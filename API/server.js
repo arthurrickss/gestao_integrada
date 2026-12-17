@@ -31,7 +31,89 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// suas rotas entram aqui, antes do listen
+// Rota /escolas?ano=2022 ou /escolas?ano=2023 (aceita também ?rpa= e ?q=)
+app.get('/escolas', async (req, res) => {
+  try {
+    const ano = req.query.ano === '2022' ? '2022' : '2023';
+    const tabela = `defaultdb.unidades_ensino_municipal_${ano}`;
+    const { rpa, q } = req.query;
+
+    const where = [];
+    const params = [];
+
+    if (rpa && rpa !== 'todas') {
+      where.push('rpa = ?');
+      params.push(Number(rpa));
+    }
+
+    if (q && q.trim() !== '') {
+      where.push('(escola LIKE ? OR bairro LIKE ?)');
+      const termo = `%${q.trim()}%`;
+      params.push(termo, termo);
+    }
+
+    const sql = `
+      SELECT *
+      FROM ${tabela}
+      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+      ORDER BY rpa, escola
+    `;
+
+    const [rows] = await db.query(sql, params);
+    res.json(rows);
+  } catch (err) {
+    console.error('Erro em /escolas:', err);
+    res.status(500).json({ error: 'Erro ao consultar escolas' });
+  }
+});
+
+// Rota /saude (aceita também ?rpa= e ?q=)
+app.get('/saude', async (req, res) => {
+  try {
+    const { rpa, q } = req.query;
+
+    const where = [];
+    const params = [];
+
+    if (rpa && rpa !== 'todas') {
+      where.push('rpa = ?');
+      params.push(Number(rpa));
+    }
+
+    if (q && q.trim() !== '') {
+      where.push('(nome_oficial LIKE ? OR bairro LIKE ? OR tipo_unidade LIKE ?)');
+      const termo = `%${q.trim()}%`;
+      params.push(termo, termo, termo);
+    }
+
+    const sql = `
+      SELECT *
+      FROM defaultdb.rede_atencao_saude_recife
+      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+      ORDER BY rpa, nome_oficial
+    `;
+
+    const [rows] = await db.query(sql, params);
+    res.json(rows);
+  } catch (err) {
+    console.error('Erro em /saude:', err);
+    res.status(500).json({ error: 'Erro ao consultar saúde' });
+  }
+});
+
+// Rota /cras
+app.get('/cras', async (req, res) => {
+  try {
+    const [rows] = await db.query(`
+      SELECT *
+      FROM censo_suas_2024.censo_suas_2024_cras_dados_gerais
+    `);
+    res.json(rows);
+  } catch (err) {
+    console.error('Erro em /cras:', err);
+    res.status(500).json({ error: 'Erro ao consultar CRAS' });
+  }
+});
 
 app.listen(port, '0.0.0.0', () => {
   console.log(`Rodando na porta ${port}`);
