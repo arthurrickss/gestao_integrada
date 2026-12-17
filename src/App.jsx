@@ -162,6 +162,7 @@ export default function App() {
   const [tab, setTab] = useState("geral");
   const [rpa, setRpa] = useState("todas");
   const [busca, setBusca] = useState("");
+  const [iniciou, setIniciou] = useState(false);
 
   useEffect(() => {
     Promise.all([get("/escolas?ano=2022"), get("/escolas?ano=2023"), get("/saude"), get("/cras")])
@@ -170,7 +171,36 @@ export default function App() {
   }, []);
 
   const ind = useMemo(() => (raw ? buildIndicators(raw) : null), [raw]);
-  if (!ind) return <div className="loading">Carregando dados integrados…</div>;
+
+if (!iniciou) {
+  return (
+    <div className="tela-inicial">
+      <style>{CSS}</style>
+
+      <div className="inicio-conteudo">
+        <h1>Gestão Integrada</h1>
+
+        <h2>Rede de Proteção Social do Recife</h2>
+
+        <p>
+          Integração de dados das Secretarias de
+          Assistência Social, Educação e Saúde.
+        </p>
+
+        <button
+          className="btn-iniciar"
+          onClick={() => setIniciou(true)}
+        >
+          Iniciar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+if (!ind) {
+  return <div className="loading">Carregando dados integrados…</div>;
+}
 
   const { escolas, crasRpa, porRpa } = ind;
   const sel = (x) => rpa === "todas" || String(x.rpa) === rpa;
@@ -344,4 +374,53 @@ td{padding:8px;border-bottom:1px solid #f1f5f9}tr:hover td{background:#f8fafc}
 .pill{color:#fff;padding:3px 10px;border-radius:999px;font-weight:600}
 .loading{padding:60px;text-align:center;color:#64748b}
 footer{color:#94a3b8;font-size:12px;margin-top:8px;line-height:1.5}
+
+.tela-inicial {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(135deg, #0f172a, #1e40af);
+  color: white;
+  padding: 25px;
+}
+
+.inicio-conteudo {
+  max-width: 700px;
+}
+
+.inicio-conteudo h1 {
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+.inicio-conteudo h2 {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.inicio-conteudo p {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #dbeafe;
+  margin-bottom: 35px;
+}
+
+.btn-iniciar {
+  background: white;
+  color: #1e40af;
+  border: none;
+  padding: 15px 45px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-iniciar:hover {
+  background: #dbeafe;
+  transform: scale(1.05);
+  transition: 0.2s;
+}
 `;
