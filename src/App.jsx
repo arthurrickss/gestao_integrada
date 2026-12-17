@@ -174,12 +174,23 @@ export default function App() {
 
   const { escolas, crasRpa, porRpa } = ind;
   const sel = (x) => rpa === "todas" || String(x.rpa) === rpa;
-  const q = norm(busca);
-  const escF = escolas.filter(sel).filter((e) => !q || norm(e.escola + e.bairro).includes(q));
-  const saudeF = raw.saude.filter(sel);
-  const crasF = crasRpa.filter(sel);
-  const porRpaF = porRpa.filter((p) => rpa === "todas" || String(p.rpa) === rpa);
+const q = norm(busca);
 
+const escF = escolas
+  .filter(sel)
+  .filter((e) => !q || norm(e.escola + " " + e.bairro).includes(q));
+
+const saudeF = raw.saude
+  .filter(sel)
+  .filter((s) => !q || norm(s.nome + " " + s.tipo + " " + s.bairro).includes(q));
+
+const crasF = crasRpa
+  .filter(sel)
+  .filter((c) => !q || norm(c.nome + " " + c.bairro).includes(q));
+
+const porRpaF = porRpa.filter(
+  (p) => rpa === "todas" || String(p.rpa) === rpa
+);
   const totAlunos = sum(porRpaF, (p) => p.alunos23);
   const totAlunos22 = sum(porRpaF, (p) => p.alunos22);
   const evasaoGeral = totAlunos22 ? Math.max(0, ((totAlunos22 - totAlunos) / totAlunos22) * 100) : 0;
