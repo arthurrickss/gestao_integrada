@@ -1,3 +1,6 @@
+const express = require('express');
+const cors = require('cors');
+const mysql = require('mysql2/promise');
 const port = process.env.PORT || 3001;
 const db = mysql.createPool({
   host: process.env.DB_HOST,
