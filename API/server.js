@@ -27,7 +27,7 @@ app.get('/health', async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ ok: false, erro: err.message });
+    res.status(500).json({ ok: false });
   }
 });
 
