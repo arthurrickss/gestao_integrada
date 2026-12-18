@@ -118,3 +118,42 @@ app.get('/cras', async (req, res) => {
 app.listen(port, '0.0.0.0', () => {
   console.log(`Rodando na porta ${port}`);
 });
+
+
+// Rota para fornecer os limites geográficos das RPAs do Recife
+app.get('/rpas', async (req, res) => {
+  try {
+    const [rows] = await db.query(`
+      SELECT crpaaacodi, geom_geojson
+      FROM gestao_integrada.limites_por_rpa_2023
+      WHERE geom_geojson IS NOT NULL
+    `);
+
+    const features = rows.map((row) => {
+      const geometria = typeof row.geom_geojson === 'string'
+        ? JSON.parse(row.geom_geojson)
+        : row.geom_geojson;
+
+      return {
+        type: 'Feature',
+        properties: {
+          rpa: Number(row.crpaaacodi)
+        },
+        geometry: geometria.type === 'Feature'
+          ? geometria.geometry
+          : geometria
+      };
+    });
+
+    res.json({
+      type: 'FeatureCollection',
+      features
+    });
+
+  } catch (err) {
+    console.error('Erro em /rpas:', err);
+    res.status(500).json({
+      error: 'Erro ao carregar os limites das RPAs'
+    });
+  }
+});
