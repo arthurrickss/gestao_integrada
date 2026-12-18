@@ -1,3 +1,4 @@
+
 const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2/promise');
@@ -17,10 +18,12 @@ const db = mysql.createPool({
   ssl: { rejectUnauthorized: false }
 });
 
+// Rota inicial
 app.get('/', (req, res) => {
   res.send('API no ar');
 });
 
+// Verificar conexão com o banco
 app.get('/health', async (req, res) => {
   try {
     await db.query('SELECT 1');
@@ -31,7 +34,7 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// Rota /escolas?ano=2022 ou /escolas?ano=2023 (aceita também ?rpa= e ?q=)
+// Escolas
 app.get('/escolas', async (req, res) => {
   try {
     const ano = req.query.ano === '2022' ? '2022' : '2023';
@@ -61,13 +64,14 @@ app.get('/escolas', async (req, res) => {
 
     const [rows] = await db.query(sql, params);
     res.json(rows);
+
   } catch (err) {
     console.error('Erro em /escolas:', err);
     res.status(500).json({ error: 'Erro ao consultar escolas' });
   }
 });
 
-// Rota /saude (aceita também ?rpa= e ?q=)
+// Unidades de saúde
 app.get('/saude', async (req, res) => {
   try {
     const { rpa, q } = req.query;
@@ -95,27 +99,30 @@ app.get('/saude', async (req, res) => {
 
     const [rows] = await db.query(sql, params);
     res.json(rows);
+
   } catch (err) {
     console.error('Erro em /saude:', err);
     res.status(500).json({ error: 'Erro ao consultar saúde' });
   }
 });
 
-// Rota /cras
+// CRAS
 app.get('/cras', async (req, res) => {
   try {
     const [rows] = await db.query(`
       SELECT *
       FROM censo_suas_2024.censo_suas_2024_cras_dados_gerais
     `);
+
     res.json(rows);
+
   } catch (err) {
     console.error('Erro em /cras:', err);
     res.status(500).json({ error: 'Erro ao consultar CRAS' });
   }
 });
 
-// Rota para fornecer os limites geográficos das RPAs do Recife
+// Limites geográficos das RPAs do Recife
 app.get('/rpas', async (req, res) => {
   try {
     const [rows] = await db.query(`
@@ -124,20 +131,40 @@ app.get('/rpas', async (req, res) => {
       WHERE geom_geojson IS NOT NULL
     `);
 
-    const features = rows.map((row) => {
-      const geometria = typeof row.geom_geojson === 'string'
+    const features = [];
+
+    rows.forEach((row) => {
+      const geo = typeof row.geom_geojson === 'string'
         ? JSON.parse(row.geom_geojson)
         : row.geom_geojson;
 
-      return {
-        type: 'Feature',
-        properties: {
-          rpa: Number(row.crpaaacodi)
-        },
-        geometry: geometria.type === 'Feature'
-          ? geometria.geometry
-          : geometria
-      };
+      if (geo.type === 'FeatureCollection') {
+        geo.features.forEach((feature) => {
+          features.push({
+            ...feature,
+            properties: {
+              ...(feature.properties || {}),
+              rpa: Number(row.crpaaacodi)
+            }
+          });
+        });
+      } else if (geo.type === 'Feature') {
+        features.push({
+          ...geo,
+          properties: {
+            ...(geo.properties || {}),
+            rpa: Number(row.crpaaacodi)
+          }
+        });
+      } else {
+        features.push({
+          type: 'Feature',
+          properties: {
+            rpa: Number(row.crpaaacodi)
+          },
+          geometry: geo
+        });
+      }
     });
 
     res.json({
@@ -153,8 +180,7 @@ app.get('/rpas', async (req, res) => {
   }
 });
 
-// ... todas as rotas aqui (incluindo /rpas) ...
-
+// INICIALIZAÇÃO DO SERVIDOR — DEVE FICAR NO FINAL
 app.listen(port, '0.0.0.0', () => {
   console.log(`Rodando na porta ${port}`);
 });
