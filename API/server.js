@@ -119,7 +119,6 @@ app.listen(port, '0.0.0.0', () => {
   console.log(`Rodando na porta ${port}`);
 });
 
-
 // Rota para fornecer os limites geográficos das RPAs do Recife
 app.get('/rpas', async (req, res) => {
   try {
