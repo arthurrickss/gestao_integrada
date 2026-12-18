@@ -1022,4 +1022,14 @@ footer{color:#94a3b8;font-size:12px;margin-top:8px;line-height:1.5}
   margin: 0;
   max-width: 950px;
 }
+  .elo-vita-banner {
+  background: #f1eaff !important;
+  border: 1px solid #ddd0ff !important;
+  border-left: 5px solid #8b5cf6 !important;
+  border-radius: 14px !important;
+  padding: 20px 25px !important;
+  margin: 12px 0 20px !important;
+  text-align: center;
+  box-shadow: 0 3px 12px rgba(139, 92, 246, 0.08);
+}
 `;
