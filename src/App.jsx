@@ -571,7 +571,7 @@ export default function App() {
       </nav>
 
       <main>
-        
+
   {tab === "geral" && (
     <>
       <div className="elo-vita-banner">
@@ -1001,5 +1001,25 @@ footer{color:#94a3b8;font-size:12px;margin-top:8px;line-height:1.5}
   .filters{width:100%;flex-wrap:wrap}
   .filters input,.filters select{flex:1;min-width:0}
   .grid2{grid-template-columns:1fr}
+}
+  .elo-vita-tag {
+  color: #7c3aed;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.elo-vita-banner h3 {
+  color: #4c1d95;
+  margin: 6px 0 10px;
+  font-size: 19px;
+}
+
+.elo-vita-banner p {
+  color: #5b5270;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+  max-width: 950px;
 }
 `;
