@@ -571,8 +571,21 @@ export default function App() {
       </nav>
 
       <main>
-        {tab === "geral" && (
-          <>
+        
+  {tab === "geral" && (
+    <>
+      <div className="elo-vita-banner">
+        <span className="elo-vita-tag">ELO VITA</span>
+        <h3>Inteligência Territorial</h3>
+        <p>
+          A ELO VITA é uma empresa de tecnologia dedicada a centralizar
+          a inteligência territorial do Recife em uma única plataforma.
+          Por meio da integração e visualização de dados, conectamos
+          informações estratégicas das áreas de educação, saúde e
+          assistência social, contribuindo para uma gestão pública
+          mais integrada, inteligente e eficiente.
+        </p>
+      </div>
             <div className="kpis">
               <Kpi
                 label="Alunos matriculados (2023)"
